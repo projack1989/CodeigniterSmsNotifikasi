@@ -1,0 +1,52 @@
+[
+    {
+        "msisdn": "6281380879469",
+        "date": "2015-05-07 08:48:00",
+        "message": "Test Dumy Reversal 1",
+        "status": "gagal",
+        "oid": "4",
+        "operator": "ISAT",
+        "audit_number": "762581",
+        "reference_number": "000000762581"
+    },
+    {
+        "msisdn": "6281380879469",
+        "date": "2015-05-07 09:37:10",
+        "message": "Test Dumy Reversal 2",
+        "status": "sukses",
+        "oid": "5",
+        "operator": "TSEL",
+        "audit_number": "859421",
+        "reference_number": "000000859421"
+    },
+    {
+        "msisdn": "6281380879469",
+        "date": "2015-05-07 10:20:00",
+        "message": "Test Dumy Reversal 3",
+        "status": "gagal",
+        "oid": "4",
+        "operator": "ISAT",
+        "audit_number": "272992",
+        "reference_number": "000000272992"
+    },
+    {
+        "msisdn": "6281380879469",
+        "date": "2015-05-07 10:20:01",
+        "message": "Test Dumy Reversal 4",
+        "status": "gagal",
+        "oid": "5",
+        "operator": "TSEL",
+        "audit_number": "703507",
+        "reference_number": "000000703507"
+    },
+    {
+        "msisdn": "6285710103389",
+        "date": "2015-05-07 10:39:02",
+        "message": "6601 TRF KREDIT Rp 153000.00 dari rek 200002002736795",
+        "status": "sukses",
+        "oid": "4",
+        "operator": "ISAT",
+        "audit_number": "290093",
+        "reference_number": "000000258471"
+    }
+]

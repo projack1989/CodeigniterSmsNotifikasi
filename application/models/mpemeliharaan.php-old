@@ -1,0 +1,151 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed'); 
+ 
+class Mpemeliharaan extends CI_Model{
+	
+	function __construct(){
+        parent::__construct();
+		$this->dwh = $this->load->database('dwh', TRUE);
+    }
+	
+	public function mhasil_pencarian($encodeACCTNO){
+		$decodeACCTNO = $this->enc->defog($encodeACCTNO);
+		$query = $this->dwh->query("
+		SELECT top 1
+			a.acctno,
+			a.CIFNO AS cif,
+			b.CFEADC AS type_hp,
+			b.cfeadd AS no_hp,
+			b.CFCIF#, rtrim(c.CFNA1)+ rtrim(c.CFNA1A)AS nama,
+			rtrim(d.CFNA2)+ ' ' + rtrim(d.CFNA3)+ ' ' + rtrim(d.CFNA4)+ ' ' + rtrim(d.CFNA5)AS alamat,
+			c.CFBIRD AS TanggalLahir,
+			c.cfmotn AS ibu_kandung
+		FROM
+			DDMAST a
+		LEFT JOIN CFCONN b ON a.CIFNO = b.CFCIF#
+		AND b.CFEADC = 'HP'
+		LEFT JOIN CfMAST c ON a.CIFNO = c.CFCIF#
+		LEFT JOIN CFADDR d ON a.CIFNO = d.CFCIF#
+		AND d.CFASEQ = 1
+		WHERE
+			a.ACCTNO = '$decodeACCTNO'
+		");
+		return $query->result();
+	}
+	
+	
+	public function getDetailAll($encodeACCTNO){
+		$decodeACCTNO = $this->enc->defog($encodeACCTNO);
+		$query = $this->dwh->query("
+		SELECT
+			a.acctno,
+			a.CIFNO AS cif,
+			b.CFEADC AS type_hp,
+			b.cfeadd AS no_hp,
+			b.CFCIF#, rtrim(c.CFNA1)+ rtrim(c.CFNA1A)AS nama,
+			rtrim(d.CFNA2)+ ' ' + rtrim(d.CFNA3)+ ' ' + rtrim(d.CFNA4)+ ' ' + rtrim(d.CFNA5)AS alamat,
+			c.CFBIRD AS TanggalLahir,
+			c.cfmotn AS ibu_kandung
+		FROM
+			DDMAST a
+		LEFT JOIN CFCONN b ON a.CIFNO = b.CFCIF#
+		AND b.CFEADC = 'HP'
+		LEFT JOIN CfMAST c ON a.CIFNO = c.CFCIF#
+		LEFT JOIN CFADDR d ON a.CIFNO = d.CFCIF#
+		AND d.CFASEQ = 1
+		WHERE
+			a.ACCTNO = '$decodeACCTNO'
+		");
+		return $query->result();
+	}
+	
+	public function mgetSudahDidaftarkan($encodeACCTNO){
+		$decodeACCTNO = $this->enc->defog($encodeACCTNO);
+		$query = $this->db->query("
+		SELECT  
+		TMNS.N_NO_HP,
+		TMNS.N_JENISTRANSAKSI,
+		TSM.N_NOMINALTRANSAKSI,
+		TMNS.S_NOREK,
+		TSJ.S_KETERANGAN
+		FROM 
+		TM_NASABAH_SMS TMNS 
+		JOIN TS_MINIMALNOMINAL TSM ON TMNS.ID_NOMINALTRANSAKSI = TSM.ID_NOMINALTRANSAKSI
+		JOIN TS_JENISTRANSAKSI TSJ ON TSJ.N_JENISTRANSAKSI = TMNS.N_JENISTRANSAKSI
+		WHERE
+			S_NOREK = '$decodeACCTNO'
+		");
+		return $query->result();
+	}
+	
+	public function mgetHpTerdaftar($encodeACCTNO){
+		$decodeACCTNO = $this->enc->defog($encodeACCTNO);
+		/*
+		$decodeACCTNO = $this->enc->defog($encodeACCTNO);
+		$query = $this->db->query("
+		SELECT  
+		TMNS.N_NO_HP
+		FROM 
+		TM_NASABAH_SMS TMNS 
+		JOIN TS_MINIMALNOMINAL TSM ON TMNS.ID_NOMINALTRANSAKSI = TSM.ID_NOMINALTRANSAKSI
+		WHERE
+			S_NOREK = '$decodeACCTNO'
+		");
+		return $query->row_array();
+		*/
+		/*
+		$this->db->select('TMNS.N_NO_HP');
+		$this->db->from('TM_NASABAH_SMS TMNS ');
+		$this->db->join('TS_MINIMALNOMINAL TSM', 'TMNS.ID_NOMINALTRANSAKSI = TSM.ID_NOMINALTRANSAKSI');
+		$this->db->where('S_NOREK', '$decodeACCTNO');
+		*/
+		$query = $this->db->where('S_NOREK', $decodeACCTNO)->get('TM_NASABAH_SMS');
+		//$query = $this->db->get('table_name');
+		$array = array();
+
+		foreach($query->result() as $row)
+		{
+			$array[] = $row->N_NO_HP; // add each user id to the array
+		}
+
+		return $array;
+		
+	}
+	
+	public function mdaftarsmsnotifikasi(){
+		$S_NOREK = $this->input->post("S_NOREK");
+		
+		$N_JENISTRANSAKSI = $this->input->post("N_JENISTRANSAKSI");
+		$ID_NOMINALTRANSAKSI = $this->input->post("ID_NOMINALTRANSAKSI");
+		$N_NO_HP = $this->input->post("N_NO_HP");
+		$S_TANGGALINPUT = date('Ymd');
+		
+		$S_WAKTUINPUT = gmdate("His", time()+60*60*7);
+		$S_USERINPUT = $this->session->userdata('USER_ID');
+		$S_BRANCH = $this->session->userdata('BRANCHBSMI_ID');
+		
+		$N_DAFTAR = $this->input->post("N_DAFTAR");
+		$banyak		= count($ID_NOMINALTRANSAKSI);
+		
+		//if ($N_DAFTAR == 1){
+		if (isset($_POST['N_DAFTAR'])) {
+			for($i=0; $i<$banyak; $i++){
+				$data = array (
+					'S_NOREK'=>$S_NOREK[$i],
+					'N_JENISTRANSAKSI'=>$N_JENISTRANSAKSI[$i],
+					'ID_NOMINALTRANSAKSI'=>$ID_NOMINALTRANSAKSI[$i],
+					'N_NO_HP'=>$N_NO_HP[$i],
+					'S_TANGGALINPUT'=>$S_TANGGALINPUT,
+					
+					'S_WAKTUINPUT'=>$S_WAKTUINPUT,
+					'S_USERINPUT'=>$S_USERINPUT,
+					'S_BRANCH'=>$S_BRANCH
+					//'N_DAFTAR'=>$N_DAFTAR[$i]
+				);
+				print_r($data);die;
+				$this->db->insert('TM_NASABAH_SMS',$data);
+			}
+		}
+	}
+	
+}
+?>
